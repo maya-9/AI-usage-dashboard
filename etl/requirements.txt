@@ -1,0 +1,6 @@
+kagglehub
+python-dotenv
+pandas
+numpy
+sqlalchemy
+psycopg2-binary
