@@ -110,4 +110,4 @@ The ETL container runs once and exits when the load is done. The dashboard start
 From your machine (pgAdmin, notebooks), Postgres is at `localhost:5434`, using the credentials from `.env`. Port 5434 avoids clashing with a local Postgres install on 5432.
 
 ## Author
-Maya Brumbalow | LinkedIN: https://www.linkedin.com/in/maya-brumbalow-b6a37229a/
+Maya Brumbalow | LinkedIn: https://www.linkedin.com/in/maya-brumbalow-b6a37229a/
