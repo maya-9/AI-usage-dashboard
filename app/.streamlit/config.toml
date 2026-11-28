@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+font = "Nunito:https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap"
+headingFontWeights = 800
+
+primaryColor = "#0065a2"
+backgroundColor = "#FBF5E8"
+secondaryBackgroundColor = "#CDEFF1"
+textColor = "#1F2937"
+
+baseRadius = "0.5rem"
+borderColor = "#C05780"
+chartCategoricalColors = ["#0065a2", "#00b0ba", "#FF828B", "#C99A3B", "#C05780"]

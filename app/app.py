@@ -4,6 +4,7 @@ import streamlit as st
 import os
 from sqlalchemy import create_engine, text
 
+
 # 1. SET UP ----------------------------------------------------------------------------
 # db config
 DB_NAME = os.environ["DB_NAME"]
@@ -30,9 +31,9 @@ def get_engine():
 def q(sql, params=None):
     with get_engine().connect() as conn:
         return pd.read_sql(text(sql), conn, params=params)
-    
-# 1. SIDEBAR ----------------------------------------------------------------------------
 
+    
+# 1: SIDEBAR ----------------------------------------------------------------------------
 st.sidebar.header("Filters")
 
 all_user_types = q("SELECT DISTINCT user_type FROM users WHERE user_type IS NOT NULL ORDER BY user_type")["user_type"].tolist()
@@ -71,8 +72,8 @@ FILTER_SQL = """
            OR (r.productivity_score IS NULL AND :full_prod))
 """
 
-# 2 - Summary row ----------------------------------------------------------------------------
 
+# 2: Summary row ----------------------------------------------------------------------------
 # data for summary row
 summary = q("""
     SELECT COUNT(*) AS user_count,
@@ -88,9 +89,8 @@ c2.metric("Tool Count", int(row["tool_count"]))
 c3.metric("Recommended", f"{float(row['pct']):.1f}%" if pd.notna(row["pct"]) else "—")
 
 
-# 3 - Bar charts -------------------------------------------------------------------------------
+# 3: User count of each tool ----------------------------------------------------------------------------
 
-# counts of each tool
 tool_pop = q("""
     SELECT COALESCE(d.ai_tool, 'Unknown') AS ai_tool, COUNT(*) AS tools""" + 
     FILTER_SQL + """ GROUP BY 1 ORDER BY tools DESC""", params)
@@ -105,3 +105,53 @@ else:
                  labels={"tools": "User Count", "ai_tool": "AI Tool"})
     fig.update_layout(yaxis={"categoryorder": "total ascending"})
     st.plotly_chart(fig, width="stretch")
+
+
+# 4: Accuracy Rating and Productivity score ------------------------------------------------------------
+
+# break into two halves
+left, right = st.columns(2)
+
+accuracy_rating_by_tool = q(
+    """SELECT COALESCE(d.ai_tool, 'Unknown') as ai_tool, """ 
+    """ROUND(AVG(r.accuracy_rating)::numeric ,2) as rating""" +
+    FILTER_SQL + """ GROUP BY 1 ORDER BY rating DESC""", params
+)
+
+# convert to numeric ratings
+accuracy_rating_by_tool["rating"] = accuracy_rating_by_tool["rating"].astype(float)
+
+# make a bar chart
+with left: 
+    st.subheader("Accuracy Rating")
+    if accuracy_rating_by_tool.empty:
+        st.info("No tools match these filters.")  
+    else: 
+        fig = px.bar(accuracy_rating_by_tool, x = "ai_tool", y = "rating",
+                     title = "Accuracy Rating by AI Tool",
+                     labels= {"ai_tool" : "AI tool", "rating": "Rating"})
+        fig.update_layout(yaxis_range=[0, 5])
+        st.plotly_chart(fig, width="stretch")
+        
+productivity_score_by_tool = q(
+    """SELECT COALESCE(d.ai_tool, 'Unknown') as ai_tool, """ 
+    """ROUND(AVG(r.productivity_score)::numeric ,2) as score""" +
+    FILTER_SQL + """ GROUP BY 1 ORDER BY score DESC""", params
+)
+
+# convert to numeric score
+productivity_score_by_tool["score"] = productivity_score_by_tool["score"].astype(float)
+
+# make a bar chart
+with right: 
+    st.subheader("Productivity Score")
+    if productivity_score_by_tool.empty:
+        st.info("No tools match these filters.")  
+    else: 
+        fig = px.bar(productivity_score_by_tool, x = "ai_tool", y = "score",
+                     title = "Productivity Score by AI Tool",
+                     labels= {"ai_tool" : "AI tool", "score": "Score"})
+        fig.update_layout(yaxis_range=[0, 10])
+        st.plotly_chart(fig, width="stretch")
+        
+
